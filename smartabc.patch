@@ -1,0 +1,91 @@
+diff --git a/app/src/main/java/org/fcitx/fcitx5/android/core/ShuangpinNames.kt b/app/src/main/java/org/fcitx/fcitx5/android/core/ShuangpinNames.kt
+index 542828a..faeda03 100644
+--- a/app/src/main/java/org/fcitx/fcitx5/android/core/ShuangpinNames.kt
++++ b/app/src/main/java/org/fcitx/fcitx5/android/core/ShuangpinNames.kt
+@@ -18,6 +18,7 @@ object ShuangpinNames {
+         EngineSettings.XIAOHE to R.string.shuangpin_xiaohe,
+         EngineSettings.SHOUDAO to R.string.shuangpin_shoudao,
+         EngineSettings.LUAN17 to R.string.shuangpin_luan17,
++        EngineSettings.SMART_ABC to R.string.shuangpin_abc,
+         "Ziguang" to R.string.shuangpin_ziguang,
+         "ABC" to R.string.shuangpin_abc,
+         "Zhongwenzhixing" to R.string.shuangpin_zhongwenzhixing,
+diff --git a/lib/engine-rs/core/src/pinyin/shuangpin.rs b/lib/engine-rs/core/src/pinyin/shuangpin.rs
+index b5614ad..0588037 100644
+--- a/lib/engine-rs/core/src/pinyin/shuangpin.rs
++++ b/lib/engine-rs/core/src/pinyin/shuangpin.rs
+@@ -175,7 +175,15 @@ impl ShuangpinScheme {
+ }
+ 
+ // name, keys, zero, alone: libime's shuangpindata.h for the first three
+-const BUILT_IN: [(&str, &str, &str, &str); 5] = [
++const BUILT_IN: [(&str, &str, &str, &str); 6] = [
++    (
++        "smartABC",
++        "zh=a ch=e sh=v ai=l an=j ang=h ao=k ei=q en=f eng=g er=r \
++         ia=d ian=w iang=t iao=z ie=x in=c ing=y iong=s iu=r \
++         ong=s ou=b ua=d uai=c uan=p uang=t ue=m ui=m un=n uo=o ve=m v=v",
++        "o",
++        "",
++    ),
+     (
+         "ZIRANMA",
+         "zh=v ch=i sh=u ai=l an=j ang=h ao=k ei=z en=f eng=g er=r ia=w ian=m iang=d iao=c ie=x in=n ing=y \
+diff --git a/lib/engine-rs/settings/export/settings/schema.json b/lib/engine-rs/settings/export/settings/schema.json
+index 4efeedf..2457687 100644
+--- a/lib/engine-rs/settings/export/settings/schema.json
++++ b/lib/engine-rs/settings/export/settings/schema.json
+@@ -166,7 +166,7 @@
+ {"key":"keyboard_bottom_padding_level","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
+ {"key":"keyboard_style_portrait_list","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
+ {"key":"keyboard_style_landscape_list","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
+-{"key":"ShuangpinProfile","store":"engine","type":"choice","values":["Ziranma","MS","Xiaohe","Shoudao","Luan17"],"default":"Xiaohe","platforms":["android","ios","ohos"]},
++{"key":"ShuangpinProfile","store":"engine","type":"choice","values":["smartABC","Ziranma","MS","Xiaohe","Shoudao","Luan17"],"default":"Xiaohe","platforms":["android","ios","ohos"]},
+ {"key":"PageSize","store":"engine","type":"int","min":3,"max":10,"step":1,"default":7,"platforms":["android","ios","ohos"]},
+ {"key":"Prediction","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
+ {"key":"SpacePicksPrediction","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},
+diff --git a/lib/engine-rs/settings/src/engine.rs b/lib/engine-rs/settings/src/engine.rs
+index 8db01c5..cd72d09 100644
+--- a/lib/engine-rs/settings/src/engine.rs
++++ b/lib/engine-rs/settings/src/engine.rs
+@@ -27,7 +27,7 @@ fn text(s: &str) -> Value {
+ 
+ pub(crate) fn all() -> Vec<SettingDef> {
+     vec![
+-        option("ShuangpinProfile", Kind::Choice(vec!["Ziranma", "MS", "Xiaohe", "Shoudao", "Luan17"]), text("Xiaohe")),
++        option("ShuangpinProfile", Kind::Choice(vec!["smartABC", "Ziranma", "MS", "Xiaohe", "Shoudao", "Luan17"]), text("Xiaohe")),
+         option("PageSize", Kind::Int { min: 3, max: 10, step: 1 }, Value::Int(7)),
+         option("Prediction", Kind::Bool, Value::Bool(true)),
+         option("SpacePicksPrediction", Kind::Bool, Value::Bool(false)),
+diff --git a/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/pinyin/ShuangpinScheme.kt b/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/pinyin/ShuangpinScheme.kt
+index 4758e0c..8fbd44c 100644
+--- a/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/pinyin/ShuangpinScheme.kt
++++ b/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/pinyin/ShuangpinScheme.kt
+@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.pinyin
+ 
+ /** A 双拼 scheme; which key types what is the engine's. [keys]: those it uses beside the letters (`;` in 微软). */
+ enum class ShuangpinScheme(private val keys: String = "") {
++    smartABC,
+     ZIRANMA,
+     MICROSOFT(";"),
+     XIAOHE,
+diff --git a/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/runtime/EngineSettings.kt b/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/runtime/EngineSettings.kt
+index c72aac2..f09d640 100644
+--- a/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/runtime/EngineSettings.kt
++++ b/lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/runtime/EngineSettings.kt
+@@ -120,6 +120,7 @@ data class EngineSettings(
+ 
+         /** Not libime's either; typed on a keyboard of its own (ImKeyboards.ownKeyboard). */
+         const val LUAN17 = "Luan17"
++        const val SMART_ABC = "smartABC"
+ 
+         /** By libime's config names. */
+         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
+@@ -128,6 +129,7 @@ data class EngineSettings(
+             XIAOHE to ShuangpinScheme.XIAOHE,
+             SHOUDAO to ShuangpinScheme.SHOUDAO,
+             LUAN17 to ShuangpinScheme.LUAN17,
++            SMART_ABC to ShuangpinScheme.smartABC,
+         )
+     }
+ }
