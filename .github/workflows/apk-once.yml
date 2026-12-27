@@ -24,7 +24,11 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Install Android CMake 3.31.6
-        run: yes | sdkmanager --licenses >/dev/null && sdkmanager "cmake;3.31.6"
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "cmake;3.31.6"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
