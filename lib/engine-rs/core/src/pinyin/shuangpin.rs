@@ -175,7 +175,15 @@ impl ShuangpinScheme {
 }
 
 // name, keys, zero, alone: libime's shuangpindata.h for the first three
-const BUILT_IN: [(&str, &str, &str, &str); 5] = [
+const BUILT_IN: [(&str, &str, &str, &str); 6] = [
+    (
+        "smartABC",
+        "zh=a ch=e sh=v ai=l an=j ang=h ao=k ei=q en=f eng=g er=r \
+         ia=d ian=w iang=t iao=z ie=x in=c ing=y iong=s iu=r \
+         ong=s ou=b ua=d uai=c uan=p uang=t ue=m ui=m un=n uo=o ve=m v=v",
+        "o",
+        "",
+    ),
     (
         "ZIRANMA",
         "zh=v ch=i sh=u ai=l an=j ang=h ao=k ei=z en=f eng=g er=r ia=w ian=m iang=d iao=c ie=x in=n ing=y \

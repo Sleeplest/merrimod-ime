@@ -18,6 +18,7 @@ object ShuangpinNames {
         EngineSettings.XIAOHE to R.string.shuangpin_xiaohe,
         EngineSettings.SHOUDAO to R.string.shuangpin_shoudao,
         EngineSettings.LUAN17 to R.string.shuangpin_luan17,
+        EngineSettings.SMART_ABC to R.string.shuangpin_abc,
         "Ziguang" to R.string.shuangpin_ziguang,
         "ABC" to R.string.shuangpin_abc,
         "Zhongwenzhixing" to R.string.shuangpin_zhongwenzhixing,

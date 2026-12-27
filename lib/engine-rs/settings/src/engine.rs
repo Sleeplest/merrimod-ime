@@ -27,7 +27,7 @@ fn text(s: &str) -> Value {
 
 pub(crate) fn all() -> Vec<SettingDef> {
     vec![
-        option("ShuangpinProfile", Kind::Choice(vec!["Ziranma", "MS", "Xiaohe", "Shoudao", "Luan17"]), text("Xiaohe")),
+        option("ShuangpinProfile", Kind::Choice(vec!["smartABC", "Ziranma", "MS", "Xiaohe", "Shoudao", "Luan17"]), text("Xiaohe")),
         option("PageSize", Kind::Int { min: 3, max: 10, step: 1 }, Value::Int(7)),
         option("Prediction", Kind::Bool, Value::Bool(true)),
         option("SpacePicksPrediction", Kind::Bool, Value::Bool(false)),

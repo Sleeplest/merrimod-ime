@@ -166,7 +166,7 @@
 {"key":"keyboard_bottom_padding_level","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_portrait_list","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_landscape_list","store":"row","type":"text","text":"free","platforms":["android","ios","ohos"]},
-{"key":"ShuangpinProfile","store":"engine","type":"choice","values":["Ziranma","MS","Xiaohe","Shoudao","Luan17"],"default":"Xiaohe","platforms":["android","ios","ohos"]},
+{"key":"ShuangpinProfile","store":"engine","type":"choice","values":["smartABC","Ziranma","MS","Xiaohe","Shoudao","Luan17"],"default":"Xiaohe","platforms":["android","ios","ohos"]},
 {"key":"PageSize","store":"engine","type":"int","min":3,"max":10,"step":1,"default":7,"platforms":["android","ios","ohos"]},
 {"key":"Prediction","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"SpacePicksPrediction","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},

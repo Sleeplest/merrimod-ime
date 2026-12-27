@@ -120,6 +120,7 @@ data class EngineSettings(
 
         /** Not libime's either; typed on a keyboard of its own (ImKeyboards.ownKeyboard). */
         const val LUAN17 = "Luan17"
+        const val SMART_ABC = "smartABC"
 
         /** By libime's config names. */
         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
@@ -128,6 +129,7 @@ data class EngineSettings(
             XIAOHE to ShuangpinScheme.XIAOHE,
             SHOUDAO to ShuangpinScheme.SHOUDAO,
             LUAN17 to ShuangpinScheme.LUAN17,
+            SMART_ABC to ShuangpinScheme.smartABC,
         )
     }
 }
